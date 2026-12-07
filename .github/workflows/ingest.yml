@@ -1,0 +1,68 @@
+name: 收录文献提交
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  ingest:
+    if: contains(github.event.issue.body, 'lit-review-submit')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 解析提交内容
+        id: parse
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python .github/scripts/ingest.py
+
+      - name: 写入数据文件
+        if: steps.parse.outputs.ok == 'true'
+        run: |
+          git config user.name "lit-review-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add literature.md
+          git commit -m "docs: 收录文献 #${{ github.event.issue.number }}"
+          git push
+
+      - name: 回复并关闭提交单
+        if: steps.parse.outputs.ok == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: '已收录，网页约一分钟后更新：https://leeleeda2025.github.io/lab-lit-review/'
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: 'closed'
+            });
+
+      - name: 格式不符时给出提示
+        if: steps.parse.outputs.ok != 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const msg = `${{ steps.parse.outputs.msg }}`;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `没有收录成功：${msg}\n\n请确认提交内容是一行包含 9 个字段的表格，字段顺序为：日期 | 汇报人 | 标题 | 期刊 | 年份 | 类型 | 核心结论 | 启发 | 链接。\n也可以直接回到提交页重新生成：https://leeleeda2025.github.io/lab-lit-review/submit.html`
+            });
