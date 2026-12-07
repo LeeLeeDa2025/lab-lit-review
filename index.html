@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>文献分享汇总</title>
+<meta name="description" content="组会文献分享记录，按时间倒序汇总，支持搜索、筛选与按汇报人回顾。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="文献分享汇总">
+<meta property="og:description" content="组会文献分享记录，按时间倒序汇总，支持搜索、筛选与按汇报人回顾。">
+<meta property="og:url" content="https://leeleeda2025.github.io/lab-lit-review/">
+<meta name="theme-color" content="#35625a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2335625a'/%3E%3Cpath d='M26 32h48M26 50h48M26 68h30' stroke='%23ffffff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#faf9f6;
@@ -67,6 +74,21 @@
     font-size:17px;font-weight:600;display:block;line-height:1.3;
   }
   .stat span{font-size:12px;color:var(--muted);letter-spacing:.02em}
+
+  .notice{
+    margin-top:18px;padding:11px 14px;border-radius:8px;
+    background:#fbf3e6;border:1px solid #f0e0c8;color:#8a5a1e;
+    font-size:12.5px;line-height:1.75;
+  }
+  .notice b{display:block;font-weight:600;margin-bottom:2px}
+  .notice code{
+    font-family:"SF Mono","Cascadia Mono",Consolas,monospace;
+    background:rgba(120,80,20,.08);padding:1px 5px;border-radius:3px;font-size:11.5px;
+  }
+  @media (prefers-color-scheme: dark){
+    .notice{background:#2e2418;border-color:#4a3a24;color:#d9b483}
+    .notice code{background:rgba(255,255,255,.08)}
+  }
 
   /* ---------- toolbar ---------- */
   .toolbar{
@@ -243,6 +265,10 @@
       <div class="stat"><b id="s-count">—</b><span>篇文献</span></div>
       <div class="stat"><b id="s-people">—</b><span>位汇报人</span></div>
       <div class="stat"><b id="s-last">—</b><span>最近一次组会</span></div>
+    </div>
+    <div class="notice" id="demoNotice" hidden>
+      <b>页面里还有示例数据</b>
+      汇报人一栏带「示例」字样的几条是占位内容。把 <code>literature.md</code> 里的示例行替换成真实记录后，这条提示会自动消失。
     </div>
   </header>
 
@@ -453,6 +479,11 @@
   function boot(md){
     DATA = parse(md);
     updateStats(DATA);
+    var hasDemo = DATA.some(function(r){
+      return String(r.presenter || "").indexOf("示例") >= 0;
+    });
+    var notice = document.getElementById("demoNotice");
+    if (notice) notice.hidden = !hasDemo;
     var people = [], types = [];
     DATA.forEach(function(r){
       if (r.presenter && people.indexOf(r.presenter) < 0) people.push(r.presenter);
