@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文献分享汇总</title>
+<style>
+  :root{
+    --bg:#faf9f6;
+    --surface:#ffffff;
+    --surface-2:#f4f2ed;
+    --text:#1b1b19;
+    --text-2:#3d3d38;
+    --muted:#75736b;
+    --line:#e6e3db;
+    --line-strong:#d6d2c7;
+    --accent:#35625a;
+    --accent-soft:#eaf1ee;
+    --shadow:0 1px 2px rgba(28,26,20,.04), 0 6px 18px -12px rgba(28,26,20,.18);
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131312;
+      --surface:#1b1b19;
+      --surface-2:#212120;
+      --text:#eae7e1;
+      --text-2:#c9c5bd;
+      --muted:#95928a;
+      --line:#2c2c28;
+      --line-strong:#3a3a34;
+      --accent:#8cc3b1;
+      --accent-soft:#1e2b27;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px -14px rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:44px 24px 72px}
+
+  /* ---------- header ---------- */
+  header{margin-bottom:26px}
+  .kicker{
+    font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:10px;
+  }
+  h1{
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC","SimSun",serif;
+    font-size:34px;line-height:1.25;font-weight:600;letter-spacing:-.01em;
+    margin:0 0 10px;
+  }
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .stats{
+    display:flex;gap:22px;margin-top:16px;padding-top:16px;
+    border-top:1px solid var(--line);flex-wrap:wrap;
+  }
+  .stat b{
+    font-family:"SF Mono","Cascadia Mono",Consolas,monospace;
+    font-size:17px;font-weight:600;display:block;line-height:1.3;
+  }
+  .stat span{font-size:12px;color:var(--muted);letter-spacing:.02em}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    margin:26px 0 16px;
+  }
+  .search{
+    position:relative;flex:1 1 260px;min-width:200px;
+  }
+  .search svg{
+    position:absolute;left:11px;top:50%;transform:translateY(-50%);
+    width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:1.8;
+    pointer-events:none;
+  }
+  input[type=search],select{
+    height:38px;border-radius:8px;
+    border:1px solid var(--line-strong);
+    background:var(--surface);color:var(--text);
+    font-size:13.5px;font-family:inherit;
+    padding:0 11px;outline:none;
+    transition:border-color .15s, box-shadow .15s;
+    appearance:none;-webkit-appearance:none;
+  }
+  input[type=search]{width:100%;padding-left:33px}
+  input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
+  input[type=search]:focus,select:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  select{
+    width:auto;flex:0 0 auto;min-width:124px;cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 11px center;
+    padding-right:28px;
+  }
+  .btn{
+    height:38px;padding:0 14px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line-strong);background:var(--surface);
+    color:var(--text-2);font-size:13px;font-family:inherit;
+    transition:background .15s,border-color .15s;
+  }
+  .btn:hover{background:var(--surface-2);border-color:var(--muted)}
+  .btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+  /* ---------- list ---------- */
+  .head-row, .row{
+    display:grid;
+    grid-template-columns:104px 92px minmax(190px,1.45fr) minmax(210px,1.85fr) minmax(150px,1.15fr);
+    gap:0;
+  }
+  .head-row{
+    padding:0 14px 9px;border-bottom:1px solid var(--line-strong);
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;
+  }
+  .list{border-top:0}
+  .row{
+    padding:16px 14px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    transition:background .14s;
+    align-items:start;
+  }
+  .row:hover{background:var(--surface-2)}
+  .cell{padding-right:14px;min-width:0}
+  .cell:last-child{padding-right:0}
+
+  .date{
+    font-family:"SF Mono","Cascadia Mono",Consolas,monospace;
+    font-size:12.5px;color:var(--muted);padding-top:3px;
+    white-space:nowrap;letter-spacing:-.02em;
+  }
+  .person{
+    display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);
+    white-space:nowrap;font-weight:500;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .title{
+    font-size:14.5px;font-weight:600;line-height:1.45;color:var(--text);
+    display:block;text-decoration:none;
+  }
+  a.title:hover{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+  .meta{
+    margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    font-size:12px;color:var(--muted);
+  }
+  .badge{
+    font-size:10.5px;padding:1px 7px;border-radius:4px;font-weight:500;
+    background:var(--surface-2);color:var(--text-2);border:1px solid var(--line);
+    white-space:nowrap;
+  }
+  .badge[data-t="综述"]{background:#f0ecf7;color:#5b4791;border-color:#e2daf0}
+  .badge[data-t="实验"]{background:#e9eef8;color:#3c5a8f;border-color:#dbe3f2}
+  .badge[data-t="临床"]{background:#fbeede;color:#94551c;border-color:#f3e0c8}
+  .badge[data-t="方法学"]{background:var(--accent-soft);color:var(--accent);border-color:var(--line)}
+  .badge[data-t="生信"]{background:#e7f2e9;color:#3a7245;border-color:#d7e8da}
+  @media (prefers-color-scheme: dark){
+    .badge[data-t="综述"]{background:#2a2338;color:#bda8e8;border-color:#3a3150}
+    .badge[data-t="实验"]{background:#1e2838;color:#96b4e0;border-color:#2b3a52}
+    .badge[data-t="临床"]{background:#33261a;color:#d9a672;border-color:#4a3623}
+    .badge[data-t="生信"]{background:#1c2a1f;color:#8fbf9b;border-color:#2a3d2e}
+  }
+
+  .conclusion{
+    font-size:13.5px;line-height:1.62;color:var(--text-2);
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .insight{
+    font-size:12.5px;line-height:1.6;color:var(--muted);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .row.open .conclusion,.row.open .insight{
+    -webkit-line-clamp:unset;display:block;
+  }
+  .empty-text{color:var(--muted);font-style:italic}
+
+  .empty{
+    text-align:center;padding:64px 20px;color:var(--muted);
+    border-bottom:1px solid var(--line);
+  }
+  .empty b{display:block;color:var(--text);font-size:15px;margin-bottom:6px;font-weight:600}
+
+  footer{
+    margin-top:22px;display:flex;justify-content:space-between;
+    align-items:center;gap:14px;flex-wrap:wrap;
+    font-size:12px;color:var(--muted);
+  }
+  footer code{
+    font-family:"SF Mono","Cascadia Mono",Consolas,monospace;
+    background:var(--surface-2);padding:2px 6px;border-radius:4px;
+    font-size:11.5px;border:1px solid var(--line);
+  }
+  .link-plain{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line-strong)}
+  .link-plain:hover{color:var(--accent)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:980px){
+    .wrap{padding:32px 18px 60px}
+    h1{font-size:27px}
+    .head-row{display:none}
+    .row{
+      grid-template-columns:1fr;gap:0;padding:16px 2px;
+    }
+    .cell{padding:0 0 8px}
+    .cell:last-child{padding-bottom:0}
+    .date{padding-top:0;margin-bottom:4px}
+    .cell[data-label]::before{
+      content:attr(data-label);
+      display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+      color:var(--muted);margin-bottom:3px;opacity:.75;
+    }
+    .cell.c-person{display:flex;align-items:center;gap:8px}
+    .cell.c-person::before{margin-bottom:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">组会 · 文献分享</div>
+    <h1>文献分享汇总</h1>
+    <p class="sub">按组会时间倒序记录，点击任意条目可展开完整结论。</p>
+    <div class="stats">
+      <div class="stat"><b id="s-count">—</b><span>篇文献</span></div>
+      <div class="stat"><b id="s-people">—</b><span>位汇报人</span></div>
+      <div class="stat"><b id="s-last">—</b><span>最近一次组会</span></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="q" placeholder="搜索标题、期刊、结论、汇报人…" autocomplete="off">
+    </div>
+    <select id="f-person"><option value="">全部汇报人</option></select>
+    <select id="f-type"><option value="">全部类型</option></select>
+    <button class="btn" id="sort-btn" title="切换排序">时间 ↓</button>
+  </div>
+
+  <div class="head-row">
+    <div>日期</div><div>汇报人</div><div>文献</div><div>核心结论</div><div>启发 / 讨论</div>
+  </div>
+  <div class="list" id="list"></div>
+
+  <footer>
+    <div>数据源 <code>literature.md</code> · 在 GitHub 上直接编辑该文件即可更新</div>
+    <div><a class="link-plain" href="./literature.md">查看原始文件 →</a></div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var FIELD_MAP = {
+    "日期":"date","date":"date",
+    "汇报人":"presenter","汇报":"presenter","汇报者":"presenter","presenter":"presenter",
+    "标题":"title","文献标题":"title","文献":"title","title":"title",
+    "期刊":"journal","期刊/来源":"journal","来源":"journal","journal":"journal",
+    "年份":"year","year":"year",
+    "类型":"type","研究类型":"type","type":"type",
+    "核心结论":"conclusion","结论":"conclusion","conclusion":"conclusion",
+    "启发":"insight","对我的启发":"insight","启发/讨论":"insight","讨论":"insight","insight":"insight",
+    "链接":"link","doi":"link","url":"link","doi/链接":"link","link":"link"
+  };
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  function safeUrl(u){
+    u = String(u || "").trim();
+    return /^https?:\/\//i.test(u) ? u : "";
+  }
+
+  function splitRow(line){
+    var s = line.trim();
+    if (s.charAt(0) === "|") s = s.slice(1);
+    if (s.charAt(s.length-1) === "|") s = s.slice(0,-1);
+    var out = [], cur = "";
+    for (var i = 0; i < s.length; i++){
+      var ch = s.charAt(i);
+      if (ch === "\\" && s.charAt(i+1) === "|"){ cur += "|"; i++; continue; }
+      if (ch === "|"){ out.push(cur.trim()); cur = ""; continue; }
+      cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function isSeparator(cells){
+    if (!cells.length) return false;
+    for (var i = 0; i < cells.length; i++){
+      if (!/^:?-{2,}:?$/.test(cells[i].replace(/\s/g,""))) return false;
+    }
+    return true;
+  }
+
+  function parse(md){
+    var lines = md.split(/\r?\n/);
+    var keys = null, rows = [];
+    for (var i = 0; i < lines.length; i++){
+      var line = lines[i].trim();
+      if (line.charAt(0) !== "|") continue;
+      var cells = splitRow(line);
+      if (!keys){
+        keys = cells.map(function(c){
+          var k = c.toLowerCase().replace(/\s+/g,"");
+          return FIELD_MAP[k] || FIELD_MAP[c] || null;
+        });
+        continue;
+      }
+      if (isSeparator(cells)) continue;
+      var obj = {};
+      for (var j = 0; j < keys.length; j++){
+        if (keys[j]) obj[keys[j]] = cells[j] || "";
+      }
+      if (obj.title || obj.presenter || obj.date) rows.push(obj);
+    }
+    return rows;
+  }
+
+  function titleAndLink(row){
+    var t = row.title || "";
+    var m = t.match(/^\[(.+?)\]\((.+?)\)$/);
+    if (m) return { text: m[1], url: safeUrl(m[2]) };
+    return { text: t, url: safeUrl(row.link) };
+  }
+
+  var DATA = [], view = [], sortDesc = true;
+  var elList = document.getElementById("list");
+  var elCount = document.getElementById("s-count");
+  var elPeople = document.getElementById("s-people");
+  var elLast = document.getElementById("s-last");
+  var elQ = document.getElementById("q");
+  var elPerson = document.getElementById("f-person");
+  var elType = document.getElementById("f-type");
+  var elSort = document.getElementById("sort-btn");
+
+  function fillSelect(el, values, allLabel){
+    var cur = el.value;
+    el.innerHTML = '<option value="">' + allLabel + "</option>" +
+      values.map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + "</option>"; }).join("");
+    if (values.indexOf(cur) >= 0) el.value = cur;
+  }
+
+  function render(){
+    if (!view.length){
+      elList.innerHTML = '<div class="empty"><b>没有匹配的文献</b>换个关键词，或者清空筛选条件试试。</div>';
+      return;
+    }
+    var html = view.map(function(r, idx){
+      var tl = titleAndLink(r);
+      var titleHtml = tl.url
+        ? '<a class="title" href="' + esc(tl.url) + '" target="_blank" rel="noopener">' + esc(tl.text) + "</a>"
+        : '<span class="title">' + esc(tl.text) + "</span>";
+      var meta = [];
+      if (r.journal) meta.push(esc(r.journal));
+      if (r.year) meta.push(esc(r.year));
+      var badge = r.type ? '<span class="badge" data-t="' + esc(r.type) + '">' + esc(r.type) + "</span>" : "";
+      var concl = r.conclusion
+        ? '<div class="conclusion">' + esc(r.conclusion) + "</div>"
+        : '<div class="conclusion empty-text">—</div>';
+      var ins = r.insight
+        ? '<div class="insight">' + esc(r.insight) + "</div>"
+        : '<div class="insight empty-text">—</div>';
+
+      return '<div class="row" data-i="' + idx + '">' +
+        '<div class="cell date">' + esc(r.date || "—") + "</div>" +
+        '<div class="cell c-person" data-label="汇报人"><span class="person">' + esc(r.presenter || "—") + "</span></div>" +
+        '<div class="cell" data-label="文献">' + titleHtml +
+          '<div class="meta">' + meta.join(" · ") + badge + "</div></div>" +
+        '<div class="cell" data-label="核心结论">' + concl + "</div>" +
+        '<div class="cell" data-label="启发 / 讨论">' + ins + "</div>" +
+      "</div>";
+    }).join("");
+    elList.innerHTML = html;
+  }
+
+  function apply(){
+    var q = elQ.value.trim().toLowerCase();
+    var p = elPerson.value;
+    var t = elType.value;
+
+    view = DATA.filter(function(r){
+      if (p && r.presenter !== p) return false;
+      if (t && r.type !== t) return false;
+      if (!q) return true;
+      var hay = [r.title, r.journal, r.conclusion, r.insight, r.presenter, r.year, r.type]
+        .join(" ").toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+
+    view.sort(function(a, b){
+      var x = (a.date || ""), y = (b.date || "");
+      return sortDesc ? (x < y ? 1 : x > y ? -1 : 0) : (x > y ? 1 : x < y ? -1 : 0);
+    });
+
+    render();
+  }
+
+  function updateStats(rows){
+    elCount.textContent = rows.length;
+    var people = {}, last = "";
+    rows.forEach(function(r){
+      if (r.presenter) people[r.presenter] = 1;
+      if (r.date && r.date > last) last = r.date;
+    });
+    elPeople.textContent = Object.keys(people).length;
+    elLast.textContent = last || "—";
+  }
+
+  elList.addEventListener("click", function(e){
+    var row = e.target.closest(".row");
+    if (!row) return;
+    if (e.target.closest("a")) return;
+    row.classList.toggle("open");
+  });
+
+  elQ.addEventListener("input", apply);
+  elPerson.addEventListener("change", apply);
+  elType.addEventListener("change", apply);
+  elSort.addEventListener("click", function(){
+    sortDesc = !sortDesc;
+    elSort.textContent = sortDesc ? "时间 ↓" : "时间 ↑";
+    elSort.classList.toggle("on", !sortDesc);
+    apply();
+  });
+
+  function boot(md){
+    DATA = parse(md);
+    updateStats(DATA);
+    var people = [], types = [];
+    DATA.forEach(function(r){
+      if (r.presenter && people.indexOf(r.presenter) < 0) people.push(r.presenter);
+      if (r.type && types.indexOf(r.type) < 0) types.push(r.type);
+    });
+    people.sort(function(a,b){ return a.localeCompare(b, "zh"); });
+    fillSelect(elPerson, people, "全部汇报人");
+    fillSelect(elType, types, "全部类型");
+    apply();
+  }
+
+  fetch("./literature.md?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    })
+    .then(boot)
+    .catch(function(err){
+      elList.innerHTML = '<div class="empty"><b>数据加载失败</b>' +
+        "无法读取 <code>literature.md</code>（" + esc(err.message) + "）。" +
+        "<br>如果是在本地直接双击打开的，请用 HTTP 服务访问，或部署到 GitHub Pages 后查看。</div>";
+    });
+})();
+</script>
+</body>
+</html>
