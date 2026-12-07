@@ -141,13 +141,14 @@
     <p class="hint">连同文献 PDF 一起发给任意 AI（WorkBuddy、ChatGPT、DeepSeek 都行），它会回你一行标准数据。</p>
     <details>
       <summary>展开提示词，点右侧复制</summary>
-      <pre class="prompt" id="promptText">我在维护一个实验室组会的文献分享汇总。请阅读我提供的这篇文献，按下面的格式输出**一行** Markdown 表格数据，不要输出任何其他文字。
+      <pre class="prompt" id="promptText">我在维护一个实验室组会的文献分享汇总。请阅读我提供的这篇文献，做两件事。
 
-表头（共九个字段，顺序不能变）：
+【第一件事】按下面的格式输出一行 Markdown 表格数据：
+
 日期 | 汇报人 | 标题 | 期刊 | 年份 | 类型 | 核心结论 | 启发 | 链接
 
 要求：
-1. 日期填今天，格式 YYYY-MM-DD；汇报人留空，我自己填
+1. 日期填今天，格式 YYYY-MM-DD；汇报人先填「待填」
 2. 标题用文献原文标题，不要翻译
 3. 期刊填期刊名（如 Nature、Cell），预印本填 arXiv
 4. 年份填四位数字
@@ -157,7 +158,13 @@
 8. 链接填 DOI 地址（https://doi.org/...），没有 DOI 就填原文链接
 9. 单元格内不要出现竖线符号 |，不要换行
 
-只输出那一行，以 | 开头、以 | 结尾，中间用 | 分隔九个字段。</pre>
+【第二件事】把上面那一行做 URL 编码（相当于 JavaScript 的 encodeURIComponent），拼进下面这个地址，输出一个可以直接点击的完整链接：
+
+https://leeleeda2025.github.io/lab-lit-review/submit.html?row=【这里替换成编码后的一行】
+
+注意：空格编码成 %20，竖线 | 编码成 %7C，冒号 : 编码成 %3A，斜杠 / 编码成 %2F。
+
+最终只输出两段内容：先是一行表格数据，再是这个链接。不要输出其他解释。</pre>
       <div class="row-actions">
         <button class="btn sm" id="copyPrompt">复制提示词</button>
       </div>
@@ -174,7 +181,7 @@
     <div class="warn" id="parseWarn"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="stepC">
     <h2><span class="n">C</span>核对信息</h2>
     <p class="hint">带 * 的必填。日期和汇报人用于排序和筛选，别漏。</p>
     <div class="grid">
@@ -452,7 +459,29 @@
     els[k].addEventListener("change", updatePreview);
   });
 
+  function prefillFromUrl(){
+    var row = "";
+    try {
+      row = new URLSearchParams(location.search).get("row") || "";
+    } catch (e) {
+      var m = location.search.match(/[?&]row=([^&]*)/);
+      if (m){
+        try { row = decodeURIComponent(m[1].replace(/\+/g, " ")); }
+        catch (e2) { row = m[1]; }
+      }
+    }
+    if (!row) return false;
+    document.getElementById("pasteBox").value = row;
+    parsePasted();
+    return true;
+  }
+
   updatePreview();
+  if (prefillFromUrl()){
+    showToast("已从链接读取内容，请核对后提交");
+    var c = document.getElementById("stepC");
+    if (c && c.scrollIntoView) c.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 })();
 </script>
 </body>
