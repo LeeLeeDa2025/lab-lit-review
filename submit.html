@@ -268,6 +268,33 @@
   var toast = document.getElementById("toast");
   var toastTimer = null;
 
+  var FIELDS = [
+    { key: "date", el: els.date },
+    { key: "presenter", el: els.presenter },
+    { key: "title", el: els.title },
+    { key: "journal", el: els.journal },
+    { key: "year", el: els.year },
+    { key: "type", el: els.type },
+    { key: "conclusion", el: els.conclusion },
+    { key: "insight", el: els.insight },
+    { key: "link", el: els.link }
+  ];
+
+  function setValue(el, v){
+    if (el.tagName === "SELECT"){
+      var found = false;
+      for (var i = 0; i < el.options.length; i++){
+        if (el.options[i].value === v || el.options[i].text === v){ found = true; break; }
+      }
+      if (!found && v){
+        var opt = document.createElement("option");
+        opt.text = v;
+        el.add(opt);
+      }
+    }
+    el.value = v;
+  }
+
   function showToast(msg){
     toast.textContent = msg;
     toast.classList.add("on");
@@ -291,17 +318,7 @@
   els.date.value = todayStr();
 
   function buildRow(){
-    return "| " + [
-      clean(els.date.value),
-      clean(els.presenter.value),
-      clean(els.title.value),
-      clean(els.journal.value),
-      clean(els.year.value),
-      clean(els.type.value),
-      clean(els.conclusion.value),
-      clean(els.insight.value),
-      clean(els.link.value)
-    ].join(" | ") + " |";
+    return "| " + FIELDS.map(function(f){ return clean(f.el.value); }).join(" | ") + " |";
   }
 
   function updatePreview(){
@@ -361,16 +378,11 @@
       parseWarn.textContent = "只识别到 " + cells.length + " 个字段，需要 9 个。缺的字段可以手动补。";
       parseWarn.classList.add("on");
     }
-    var keys = ["date","presenter","title","journal","year","type","link","conclusion","insight"];
-    var order = [0,1,2,3,4,5,6,7,8];
-    for (var j = 0; j < cells.length && j < 9; j++){
+    for (var j = 0; j < cells.length && j < FIELDS.length; j++){
       var v = cells[j];
-      if (/^\[(.+?)\]\((.+?)\)$/.test(v)){
-        var m = v.match(/^\[(.+?)\]\((.+?)\)$/);
-        v = (j === 2 ? m[1] : m[2]);
-      }
-      var el = els[keys[order[j]]];
-      if (el) el.value = v;
+      var m = v.match(/^\[(.+?)\]\((.+?)\)$/);
+      if (m) v = (j === 2 ? m[1] : m[2]);
+      setValue(FIELDS[j].el, v);
     }
     var y = els.year.value.trim();
     var ym = y.match(/(19|20)\d{2}/);
