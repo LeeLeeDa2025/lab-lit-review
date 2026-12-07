@@ -110,6 +110,12 @@
   }
   .btn:hover{background:var(--surface-2);border-color:var(--muted)}
   .btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  a.btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    text-decoration:none;padding:0 14px;color:var(--accent);
+    border-color:var(--accent);background:var(--accent-soft);font-weight:500;
+  }
+  a.btn:hover{background:var(--accent-soft);border-color:var(--accent);opacity:.85}
 
   /* ---------- list ---------- */
   .head-row, .row{
@@ -248,6 +254,7 @@
     <select id="f-person"><option value="">全部汇报人</option></select>
     <select id="f-type"><option value="">全部类型</option></select>
     <button class="btn" id="sort-btn" title="切换排序">时间 ↓</button>
+    <a class="btn" href="./submit.html">＋ 提交文献</a>
   </div>
 
   <div class="head-row">
